@@ -59,6 +59,23 @@ button{font:inherit;cursor:pointer;color:inherit}
 .grid div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
 .grid b{display:block;font-size:22px}
 input[type=date]{background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:6px}
+/* mapa mental */
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tab{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-weight:800;color:var(--mute)}
+.tab.on{border-color:var(--blue);color:var(--text);background:#183a4a}
+.mm-search{width:100%;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:12px;padding:12px;font-size:16px;margin-bottom:10px}
+.mm-hub{width:100%;height:auto;margin:6px 0 10px}
+.mm-hub g{cursor:pointer}
+.mm-dom{border:2px solid var(--line);border-left-width:8px;border-radius:14px;background:var(--card);margin-bottom:12px}
+.mm-dom>summary{padding:12px 14px;font-weight:800;font-size:16px;cursor:pointer}
+.mm-dom>summary small{color:var(--mute);font-weight:600}
+.mm-topic{margin:0 12px 8px;border-left:3px solid var(--line);padding-left:10px}
+.mm-topic>summary{padding:6px 0;cursor:pointer;font-weight:700}
+.mm-topic ul{margin:2px 0 10px;padding-left:20px;color:#cfdde4;font-size:14px;line-height:1.45}
+.mm-topic li{margin-bottom:3px}
+.mm-actions{display:flex;gap:8px;margin:0 12px 12px;flex-wrap:wrap}
+.mm-actions .btn{padding:8px 12px;font-size:12px}
+mark{background:var(--gold);color:#222;border-radius:3px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -66,6 +83,7 @@ input[type=date]{background:var(--bg);color:var(--text);border:2px solid var(--l
 <script src="questions.js"></script>
 <script src="questions-extra.js"></script>
 <script src="questions-guide.js"></script>
+<script src="mindmap.js"></script>
 <script>
 "use strict";
 // ---------- estado persistente ----------
@@ -113,6 +131,7 @@ function home() {
   <div class="top"><h1>🛡️ Security+ Diário</h1>
     <div class="stats"><span>🔥 ${S.streak}</span><span>⚡ ${S.xp} XP</span></div></div>
   <div class="wrap">
+    ${tabsHtml("study")}
     <div class="panel">
       <b>Meta de hoje: ${S.todayXp}/${S.goal} XP</b>
       <div class="bar" style="margin:8px 0"><i style="width:${Math.min(100, S.todayXp / S.goal * 100)}%"></i></div>
@@ -137,6 +156,69 @@ function home() {
   html += `<p style="text-align:center;color:var(--mute);font-size:12px;margin:40px 0">Material de estudo independente. Complemente com os objetivos oficiais da CompTIA SY0-701.</p></div>`;
   app.innerHTML = html;
   $("#exam").onchange = e => { S.exam = e.target.value; save(); home(); };
+}
+
+// ---------- mapa mental ----------
+function tabsHtml(on) {
+  return `<div class="tabs"><button class="tab ${on === "study" ? "on" : ""}" onclick="home()">📚 Estudar</button>
+    <button class="tab ${on === "map" ? "on" : ""}" onclick="mindmap()">🧠 Mapa mental</button></div>`;
+}
+function mindmap() {
+  const hub = (() => {
+    const cx = 180, cy = 150, r = 105;
+    let g = `<svg class="mm-hub" viewBox="0 0 360 300" role="img" aria-label="Mapa dos 5 domínios">`;
+    MAP.forEach((m, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / MAP.length;
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a), dm = DOMAINS[m.d - 1];
+      g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${m.color}" stroke-width="3" opacity=".6"/>`;
+      g += `<g onclick="openDom(${m.d})"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="34" fill="${m.color}"/>
+        <text x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="18">${dm.icon}</text>
+        <text x="${x.toFixed(1)}" y="${(y + 14).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#10181c">D${m.d} · ${dm.weight}</text></g>`;
+    });
+    g += `<circle cx="${cx}" cy="${cy}" r="38" fill="#1f2c33" stroke="#58cc02" stroke-width="3"/>
+      <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="12" font-weight="800" fill="#e8f1f5">Security+</text>
+      <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="11" fill="#8aa0ab">SY0-701</text></svg>`;
+    return g;
+  })();
+  let html = `<div class="top"><h1>🧠 Mapa mental</h1><div class="stats"><span>🔥 ${S.streak}</span><span>⚡ ${S.xp} XP</span></div></div>
+  <div class="wrap">${tabsHtml("map")}
+    <input class="mm-search" id="mmq" type="search" placeholder="Buscar (ex.: IPsec, SLE, Kerberos)…" autocomplete="off">
+    ${hub}
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn gray" onclick="mmAll(true)">Expandir tudo</button>
+      <button class="btn gray" onclick="mmAll(false)">Recolher tudo</button></div>
+    <div id="mmbody">`;
+  MAP.forEach(m => {
+    const dm = DOMAINS[m.d - 1];
+    html += `<details class="mm-dom" id="mm-d${m.d}" style="border-left-color:${m.color}"><summary>${dm.icon} Domínio ${m.d}: ${dm.name} <small>· ${dm.weight}</small></summary>`;
+    m.topics.forEach(t => {
+      html += `<details class="mm-topic" data-s="${esc((t.t + " " + t.p.join(" ")).toLowerCase())}"><summary>${esc(t.t)}</summary><ul>${t.p.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+    });
+    html += `<div class="mm-actions"><button class="btn blue" onclick="startDomain(${m.d})">🎯 Praticar domínio ${m.d} (15)</button></div></details>`;
+  });
+  html += `</div><p style="text-align:center;color:var(--mute);font-size:12px;margin:30px 0">Resumo próprio em PT-BR a partir do Study Guide SY0-701 (PDF). Conferir sempre com os objetivos oficiais da CompTIA.</p></div>`;
+  app.innerHTML = html;
+  $("#mmq").oninput = e => mmFilter(e.target.value);
+}
+function openDom(d) { const el = $("#mm-d" + d); el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function mmAll(open) { document.querySelectorAll("#mmbody details").forEach(d => d.open = open); }
+function mmFilter(v) {
+  const q = v.trim().toLowerCase();
+  document.querySelectorAll(".mm-dom").forEach(dom => {
+    let any = false;
+    dom.querySelectorAll(".mm-topic").forEach(t => {
+      const hit = !q || t.dataset.s.includes(q);
+      t.style.display = hit ? "" : "none";
+      t.open = !!q && hit;
+      if (hit) any = true;
+    });
+    dom.style.display = any ? "" : "none";
+    dom.open = !!q && any;
+  });
+}
+function startDomain(d) {
+  const ids = QUESTIONS.filter(q => q.d === d).map(q => q.id);
+  begin("Domínio " + d, shuffle(ids).slice(0, 15), { mode: "sim" });
 }
 
 // ---------- quiz ----------
