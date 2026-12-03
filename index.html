@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security+ Diário — SY0-701</title>
+<style>
+:root{--green:#58cc02;--green-d:#46a302;--blue:#1cb0f6;--blue-d:#1899d6;--red:#ff4b4b;--red-d:#ea2b2b;--gold:#ffc800;--bg:#131f24;--card:#1f2c33;--line:#37464f;--text:#e8f1f5;--mute:#8aa0ab}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 16px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.top h1{font-size:18px;margin:0;color:var(--green)}
+.stats{display:flex;gap:14px;font-weight:700}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.bar{height:14px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:8px;transition:width .3s}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#fff;background:var(--green);box-shadow:0 4px 0 var(--green-d)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+.btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-d)}
+.btn.gray{background:var(--line);box-shadow:0 4px 0 #26333a;color:var(--mute)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn:disabled{background:var(--line);box-shadow:none;color:var(--mute);cursor:not-allowed}
+.dom{margin-top:24px}
+.dom h2{margin:0 0 4px;font-size:17px}
+.dom small{color:var(--mute)}
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;margin:16px 0}
+.node{width:76px;height:70px;border-radius:50%;border:0;font-size:26px;background:var(--green);box-shadow:0 6px 0 var(--green-d);position:relative}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 var(--green-d)}
+.node.done{background:var(--gold);box-shadow:0 6px 0 #c9a000}
+.node.locked{background:var(--line);box-shadow:0 6px 0 #26333a;cursor:not-allowed;filter:grayscale(1)}
+.node:nth-child(odd){transform:translateX(-30px)}.node:nth-child(even){transform:translateX(30px)}
+.node:nth-child(odd):active{transform:translate(-30px,4px)}.node:nth-child(even):active{transform:translate(30px,4px)}
+.node span.l{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+/* quiz */
+.quiz{display:flex;flex-direction:column;min-height:100vh}
+.qhead{display:flex;gap:12px;align-items:center;padding:16px;max-width:760px;margin:0 auto;width:100%}
+.qhead .bar{flex:1}.x{background:none;border:0;font-size:24px;color:var(--mute)}
+.qbody{flex:1;max-width:640px;margin:0 auto;width:100%;padding:8px 16px 140px}
+.tag{display:inline-block;font-size:12px;color:var(--blue);font-weight:800;text-transform:uppercase;margin-bottom:6px}
+.qtext{font-size:22px;font-weight:700;margin:0 0 20px;line-height:1.35}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:16px}
+.opt:hover{background:#26363e}
+.opt.sel{border-color:var(--blue);background:#183a4a}
+.opt.ok{border-color:var(--green);background:#1e3a14}
+.opt.bad{border-color:var(--red);background:#41191b}
+.opt:disabled{cursor:default}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:16px;border-top:2px solid var(--line);background:var(--bg)}
+.foot.ok{background:#1c3412}.foot.bad{background:#3a1618}
+.foot .in{max-width:640px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.foot .msg{font-size:14px;flex:1}
+.foot .msg b{display:block;font-size:19px}
+.foot.ok b{color:var(--green)}.foot.bad b{color:var(--red)}
+.center{text-align:center;padding-top:60px}
+.center .big{font-size:70px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.grid div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.grid b{display:block;font-size:22px}
+input[type=date]{background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="questions.js"></script>
+<script>
+"use strict";
+// ---------- estado persistente ----------
+const KEY = "secplus-diario-v1";
+const defaults = { xp: 0, streak: 0, last: "", today: "", todayXp: 0, done: {}, wrong: [], exam: "", goal: 50 };
+let S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const dayStr = (d = new Date()) => d.toLocaleDateString("sv-SE"); // YYYY-MM-DD local
+function rollDay() {
+  const t = dayStr();
+  if (S.today !== t) { S.today = t; S.todayXp = 0; }
+  if (S.last) {
+    const gap = Math.round((new Date(t) - new Date(S.last)) / 864e5);
+    if (gap > 1) S.streak = 0;
+  }
+  save();
+}
+function touchStreak() {
+  const t = dayStr();
+  if (S.last !== t) { S.streak += 1; S.last = t; }
+}
+
+// ---------- lições ----------
+const LESSONS = [];
+DOMAINS.forEach(d => {
+  const qs = QUESTIONS.filter(q => q.d === d.id);
+  const n = Math.ceil(qs.length / 8), size = Math.ceil(qs.length / n);
+  for (let i = 0; i < n; i++)
+    LESSONS.push({ id: `${d.id}-${i}`, d: d.id, n: i + 1, qs: qs.slice(i * size, (i + 1) * size).map(q => q.id) });
+});
+
+// ---------- util ----------
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const daysToExam = () => S.exam ? Math.ceil((new Date(S.exam + "T00:00") - new Date(dayStr() + "T00:00")) / 864e5) : null;
+
+// ---------- home ----------
+function home() {
+  rollDay();
+  const total = LESSONS.length, doneN = Object.keys(S.done).length;
+  const dte = daysToExam();
+  let html = `
+  <div class="top"><h1>🛡️ Security+ Diário</h1>
+    <div class="stats"><span>🔥 ${S.streak}</span><span>⚡ ${S.xp} XP</span></div></div>
+  <div class="wrap">
+    <div class="panel">
+      <b>Meta de hoje: ${S.todayXp}/${S.goal} XP</b>
+      <div class="bar" style="margin:8px 0"><i style="width:${Math.min(100, S.todayXp / S.goal * 100)}%"></i></div>
+      <small style="color:var(--mute)">${doneN}/${total} lições concluídas · ${QUESTIONS.length} questões no banco</small>
+      <div style="margin-top:10px">📅 Prova:
+        <input type="date" id="exam" value="${S.exam}">
+        ${dte !== null ? `<b style="margin-left:8px">${dte >= 0 ? `faltam ${dte} dia(s)` : "data passada"}</b>` : ""}
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn blue" onclick="startSim()">🎯 Simulado (20)</button>
+      <button class="btn ${S.wrong.length ? "red" : "gray"}" ${S.wrong.length ? "" : "disabled"} onclick="startReview()">♻️ Revisar erros (${S.wrong.length})</button>
+    </div>`;
+  DOMAINS.forEach(d => {
+    html += `<div class="dom"><h2>${d.icon} Domínio ${d.id}: ${d.name}</h2><small>Peso na prova: ${d.weight}</small><div class="path">`;
+    LESSONS.filter(l => l.d === d.id).forEach(l => {
+      const done = S.done[l.id];
+      html += `<button class="node ${done ? "done" : ""}" onclick="startLesson('${l.id}')">${done ? "⭐" : "▶"}<span class="l">Lição ${l.n}${done ? " · " + done + "%" : ""}</span></button>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `<p style="text-align:center;color:var(--mute);font-size:12px;margin:40px 0">Material de estudo independente. Complemente com os objetivos oficiais da CompTIA SY0-701.</p></div>`;
+  app.innerHTML = html;
+  $("#exam").onchange = e => { S.exam = e.target.value; save(); home(); };
+}
+
+// ---------- quiz ----------
+let Q = null;
+function begin(title, ids, opts = {}) {
+  Q = { title, queue: shuffle(ids), total: ids.length, hearts: opts.hearts ? 5 : 0, useHearts: !!opts.hearts,
+        lessonId: opts.lessonId || null, mode: opts.mode || "lesson", correct: 0, tries: 0, xp: 0, answered: false, sel: null, cur: null };
+  next();
+}
+function startLesson(id) { begin("Lição", LESSONS.find(l => l.id === id).qs, { hearts: true, lessonId: id }); }
+function startSim() { begin("Simulado", shuffle(QUESTIONS.map(q => q.id)).slice(0, 20), { mode: "sim" }); }
+function startReview() { begin("Revisão", shuffle(S.wrong).slice(0, 10), { mode: "review" }); }
+
+function next() {
+  if (!Q.queue.length) return finish();
+  const q = QUESTIONS[Q.queue[0]];
+  Q.cur = { q, opts: shuffle([q.a, ...q.w]) };
+  Q.answered = false; Q.sel = null;
+  renderQ();
+}
+function renderQ() {
+  const { q, opts } = Q.cur;
+  const prog = (Q.total - Q.queue.length) / Q.total * 100;
+  app.innerHTML = `
+  <div class="quiz">
+    <div class="qhead"><button class="x" onclick="if(confirm('Sair? O progresso desta lição será perdido.'))home()">✕</button>
+      <div class="bar"><i style="width:${prog}%"></i></div>
+      ${Q.useHearts ? `<b>❤️ ${Q.hearts}</b>` : ""}</div>
+    <div class="qbody">
+      <span class="tag">${Q.title} · ${DOMAINS[q.d - 1].name}</span>
+      <h2 class="qtext">${esc(q.q)}</h2>
+      ${opts.map((o, i) => `<button class="opt" id="o${i}" onclick="pick(${i})">${esc(o)}</button>`).join("")}
+    </div>
+    <div class="foot" id="foot"><div class="in"><span></span>
+      <button class="btn" id="go" disabled onclick="check()">Verificar</button></div></div>
+  </div>`;
+}
+function pick(i) {
+  if (Q.answered) return;
+  Q.sel = i;
+  Q.cur.opts.forEach((_, k) => $("#o" + k).classList.toggle("sel", k === i));
+  $("#go").disabled = false;
+}
+function check() {
+  if (Q.answered) {
+    if (Q.useHearts && Q.hearts <= 0) return failed();
+    return next();
+  }
+  Q.answered = true; Q.tries++;
+  const { q, opts } = Q.cur;
+  const right = opts[Q.sel] === q.a;
+  opts.forEach((o, k) => { const el = $("#o" + k); el.disabled = true; el.classList.remove("sel");
+    if (o === q.a) el.classList.add("ok"); else if (k === Q.sel) el.classList.add("bad"); });
+  const id = q.id;
+  Q.queue.shift();
+  if (right) {
+    Q.correct++; Q.xp += 10;
+    S.wrong = S.wrong.filter(x => x !== id);
+  } else {
+    if (!S.wrong.includes(id)) S.wrong.push(id);
+    if (Q.useHearts) Q.hearts--;
+    Q.queue.push(id); // repete no fim, como no Duolingo
+    if (Q.mode === "sim" || Q.mode === "review") Q.queue.pop(); // simulado/revisão não repetem
+  }
+  save();
+  const f = $("#foot");
+  f.className = "foot " + (right ? "ok" : "bad");
+  f.innerHTML = `<div class="in"><div class="msg"><b>${right ? "✅ Correto!" : "❌ Errado"}</b>${esc(q.e)}${right ? "" : `<br><i>Resposta: ${esc(q.a)}</i>`}</div>
+    <button class="btn ${right ? "" : "red"}" id="go" onclick="check()">Continuar</button></div>`;
+}
+function finish() {
+  rollDay(); touchStreak();
+  const acc = Math.round(Q.correct / Q.tries * 100);
+  S.xp += Q.xp; S.todayXp += Q.xp;
+  if (Q.lessonId) S.done[Q.lessonId] = Math.max(S.done[Q.lessonId] || 0, acc);
+  save();
+  app.innerHTML = `<div class="wrap center"><div class="big">${acc >= 80 ? "🏆" : "💪"}</div>
+    <h1>${Q.mode === "sim" ? "Simulado concluído!" : "Lição concluída!"}</h1>
+    <div class="grid"><div><b>+${Q.xp}</b>XP</div><div><b>${acc}%</b>precisão</div><div><b>🔥 ${S.streak}</b>dias</div></div>
+    ${Q.mode === "sim" ? `<p>${acc >= 85 ? "Nível de aprovação! (a prova pede ~83% / 750 de 900)" : "Continue revisando os domínios com mais erros."}</p>` : ""}
+    <button class="btn" onclick="home()">Continuar</button></div>`;
+}
+function failed() {
+  app.innerHTML = `<div class="wrap center"><div class="big">💔</div><h1>Acabaram os corações</h1>
+    <p>Revise as explicações e tente de novo — errar faz parte do processo!</p>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="startLesson('${Q.lessonId}')">Tentar de novo</button>
+    <button class="btn gray" onclick="home()">Voltar</button></div></div>`;
+}
+home();
+</script>
+</body>
+</html>
