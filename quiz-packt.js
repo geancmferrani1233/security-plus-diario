@@ -58,8 +58,8 @@ const PQ_ATTR = "Perguntas baseadas no quiz do repositório PacktPublishing/TOTA
 function packtState() { S.packt = S.packt || { best: 0, runs: 0 }; return S.packt; }
 function packtHome() {
   const st = packtState();
-  app.innerHTML = topBar("📦 Quiz Packt") + `<div class="wrap">${tabsHtml("packt")}
-    <div class="panel"><b>${PACKT_Q.length} questões de curso (TOTAL / Packt)</b>
+  app.innerHTML = topBar("👑 testeking") + `<div class="wrap">${tabsHtml("packt")}
+    <div class="panel"><b>testeking: ${PACKT_Q.length} questões (fonte: quiz do curso TOTAL / Packt)</b>
       <div style="color:var(--mute);font-size:13px;margin:6px 0">Quiz público do curso TOTAL: CompTIA Security+ SY0-701, em PT-BR. Cada questão aponta o objetivo oficial da CompTIA. Perguntas ambíguas ou fora dos objetivos foram removidas.</div>
       <div style="font-size:13px">Melhor resultado: <b>${st.best}%</b> · Tentativas: <b>${st.runs}</b></div></div>
     <div class="row"><button class="btn" onclick="packtStart('treino')">Treino (feedback na hora)</button><button class="btn blue" onclick="packtStart('prova')">Prova (resultado no fim)</button></div>
@@ -73,7 +73,7 @@ function packtShow() {
   const P = window._pk;
   if (P.i >= P.q.length) { packtEnd(); return; }
   const r = PACKT_Q[P.q[P.i]], o = P.opts[P.i] || (P.opts[P.i] = shuffle([r[2], ...r[3]]));
-  app.innerHTML = topBar("📦 Quiz Packt") + `<div class="wrap"><div class="bar" style="margin-bottom:12px"><i style="width:${P.i / P.q.length * 100}%"></i></div>
+  app.innerHTML = topBar("👑 testeking") + `<div class="wrap"><div class="bar" style="margin-bottom:12px"><i style="width:${P.i / P.q.length * 100}%"></i></div>
     <span class="tag">${DOMAINS[r[0] - 1].name} · Obj. ${r[5]} · ${P.i + 1}/${P.q.length}</span>
     <div class="q" style="font-size:18px;font-weight:700;margin:6px 0 14px">${esc(r[1])}</div>
     ${o.map((t, k) => `<button class="opt" id="po${k}" onclick="packtPick(${k})">${esc(t)}</button>`).join("")}<div id="pfoot"></div></div>`;
@@ -90,7 +90,7 @@ function packtEnd() {
   const P = window._pk, n = P.q.length, ok = P.ans.filter(Boolean).length, pct = Math.round(ok / n * 100), st = packtState();
   st.runs++; st.best = Math.max(st.best, pct); labXp(Math.round(pct / 2));
   const miss = P.q.map((qi, i) => ({ r: PACKT_Q[qi], ok: P.ans[i] })).filter(x => !x.ok);
-  app.innerHTML = topBar("📦 Resultado") + `<div class="wrap"><div class="panel" style="text-align:center"><div style="font-size:42px;font-weight:800;color:${pct >= 83 ? "var(--green)" : "var(--gold)"}">${pct}%</div>
+  app.innerHTML = topBar("👑 Resultado") + `<div class="wrap"><div class="panel" style="text-align:center"><div style="font-size:42px;font-weight:800;color:${pct >= 83 ? "var(--green)" : "var(--gold)"}">${pct}%</div>
     <div>${ok} de ${n} acertos · +${Math.round(pct / 2)} XP</div></div>
     ${miss.length ? `<h3>Revise (${miss.length})</h3>` + miss.map(x => `<div class="gl"><b>${esc(x.r[1])}</b><div class="gdef" style="color:var(--green)">✔ ${esc(x.r[2])}</div><div class="gdef">${esc(x.r[4])} (Obj. ${x.r[5]})</div></div>`).join("") : "<p>Gabarito perfeito!</p>"}
     <div class="row" style="margin-top:14px"><button class="btn" onclick="packtStart('${P.mode}')">Refazer</button><button class="btn gray" onclick="packtHome()">Voltar</button></div></div>`;

@@ -197,7 +197,7 @@ function home() {
 
 // ---------- mapa mental ----------
 function tabsHtml(on) {
-  const t = [["study", "📚 Estudar", "home()"], ["map", "🧠 Mapa", "mindmap()"], ["fc", "🃏 Cards", "flashcards()"], ["exam", "📝 Simulado", "examHome()"], ["gloss", "📖 Glossário", "glossary()"], ["labs", "🧪 Labs", "labs()"], ["packt", "📦 Packt", "packtHome()"]];
+  const t = [["study", "📚 Estudar", "home()"], ["map", "🧠 Mapa", "mindmap()"], ["fc", "🃏 Cards", "flashcards()"], ["exam", "📝 Simulado", "examHome()"], ["gloss", "📖 Glossário", "glossary()"], ["labs", "🧪 Labs", "labs()"], ["packt", "👑 testeking", "packtHome()"]];
   return `<div class="tabs">${t.map(x => { const i = x[1].indexOf(" "); return `<button class="tab ${on === x[0] ? "on" : ""}" onclick="${x[2]}"><span class="te">${x[1].slice(0, i)}</span><span>${x[1].slice(i + 1)}</span></button>`; }).join("")}</div>`;
 }
 function mindmap() {
