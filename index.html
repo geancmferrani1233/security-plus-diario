@@ -99,7 +99,7 @@ mark{background:var(--gold);color:#222;border-radius:3px;padding:0 2px}
 .sim-row select,.sim-l select{background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:8px;padding:8px}
 .sim-l{display:block;margin-top:10px;font-weight:700;font-size:14px}
 .sim-logs{margin:10px 0}.sim-log{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}.sim-log code{word-break:break-all}
-.tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px!important}
+.tabs{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px!important}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0!important;font-size:10px!important;min-width:0}.tab .te{font-size:17px;line-height:1}
 </style>
 </head>
@@ -116,9 +116,11 @@ mark{background:var(--gold);color:#222;border-radius:3px;padding:0 2px}
 <script src="glossary.js"></script>
 <script src="glossary2.js"></script>
 <script src="glossary3.js"></script>
+<script src="glossary4.js"></script>
 <script src="features.js"></script>
 <script src="labs-data.js"></script>
 <script src="labs.js"></script>
+<script src="quiz-packt.js"></script>
 <script>
 "use strict";
 // ---------- estado persistente ----------
@@ -195,7 +197,7 @@ function home() {
 
 // ---------- mapa mental ----------
 function tabsHtml(on) {
-  const t = [["study", "📚 Estudar", "home()"], ["map", "🧠 Mapa", "mindmap()"], ["fc", "🃏 Cards", "flashcards()"], ["exam", "📝 Simulado", "examHome()"], ["gloss", "📖 Glossário", "glossary()"], ["labs", "🧪 Labs", "labs()"]];
+  const t = [["study", "📚 Estudar", "home()"], ["map", "🧠 Mapa", "mindmap()"], ["fc", "🃏 Cards", "flashcards()"], ["exam", "📝 Simulado", "examHome()"], ["gloss", "📖 Glossário", "glossary()"], ["labs", "🧪 Labs", "labs()"], ["packt", "📦 Packt", "packtHome()"]];
   return `<div class="tabs">${t.map(x => { const i = x[1].indexOf(" "); return `<button class="tab ${on === x[0] ? "on" : ""}" onclick="${x[2]}"><span class="te">${x[1].slice(0, i)}</span><span>${x[1].slice(i + 1)}</span></button>`; }).join("")}</div>`;
 }
 function mindmap() {
