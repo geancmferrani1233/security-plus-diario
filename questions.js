@@ -12,7 +12,7 @@ const RAW = [
 // ===== DOMÍNIO 1 =====
 [1,"Qual controle protege principalmente a CONFIDENCIALIDADE dos dados?","Criptografia",["Hash","Backup","Load balancer"],"Criptografia impede que pessoas não autorizadas leiam os dados. Hash = integridade; backup/load balancer = disponibilidade."],
 [1,"Qual mecanismo é mais usado para garantir a INTEGRIDADE de um arquivo?","Hash (ex.: SHA-256)",["AES","VPN","RAID"],"Se o hash do arquivo muda, o arquivo foi alterado."],
-[1,"Redundância de servidores e RAID suportam qual pilar da tríade CIA?","Disponibilidade",["Confidencialidade","Integridade","Não repúdio"],"Availability: sistemas e dados acessíveis quando necessário."],
+[1,"Redundância de servidores e RAID suportam qual pilar da tríade CID (CIA, em inglês)?","Disponibilidade",["Confidencialidade","Integridade","Não repúdio"],"Availability: sistemas e dados acessíveis quando necessário."],
 [1,"O que significa AAA em segurança?","Authentication, Authorization, Accounting",["Access, Audit, Alert","Authentication, Auditing, Availability","Authorization, Anonymity, Accounting"],"Autenticar (quem é), autorizar (o que pode) e registrar (o que fez)."],
 [1,"Qual tecnologia fornece NÃO REPÚDIO?","Assinatura digital",["Hash simples","Firewall","Criptografia simétrica"],"A assinatura digital prova a origem e impede que o remetente negue ter enviado."],
 [1,"O princípio central do Zero Trust é:","Nunca confiar, sempre verificar",["Confiar em tudo dentro da rede interna","Confiar apenas em usuários da TI","Verificar somente no login inicial"],"Zero Trust exige verificação contínua, independentemente da localização na rede."],

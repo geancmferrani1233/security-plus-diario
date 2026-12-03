@@ -2,16 +2,17 @@
 // Estrutura: domínio -> tópicos -> pontos-chave. Termos em inglês entre parênteses porque a prova usa os dois idiomas.
 const MAP = [
 { d: 1, color: "#1cb0f6", topics: [
-  { t: "Tríades CIA e DAD", p: [
-    "CIA: Confidencialidade (cripto, senhas, biometria), Integridade (hash, checksum), Disponibilidade (redundância, acesso à rede)",
-    "DAD é o objetivo do atacante: Disclosure, Alteration, Denial",
+  { t: "Tríades CID (CIA) e DAD", p: [
+    "CID (em inglês, CIA): Confidencialidade (cripto, senhas, biometria), Integridade (hash, checksum), Disponibilidade (redundância, acesso à rede)",
+    "DAD é o objetivo do atacante (inverso da CID): Disclosure, Alteration, Denial (o PDF escreve 'Deniability', mas o termo da prova é Denial)",
     "Não repúdio (non-repudiation): quem fez não pode negar — assinatura digital" ] },
   { t: "NIST Cybersecurity Framework (5 funções)", p: [
     "Identify: avaliar riscos, ameaças e vulnerabilidades",
     "Protect: segurança embutida em cada etapa do ciclo de vida",
     "Detect: monitoramento contínuo",
     "Respond: identificar, analisar, conter e erradicar",
-    "Recover: restaurar sistemas e dados" ] },
+    "Recover: restaurar sistemas e dados",
+    "Atenção: o CSF 2.0 (2024) acrescentou uma sexta função, Govern; o PDF descreve a versão com 5 funções" ] },
   { t: "Gap analysis e baselines", p: [
     "Gap analysis compara o estado atual com o exigido por um framework; gera nota por seção, controles ausentes e recomendações",
     "Baseline = padrão mínimo para um ambiente",
@@ -176,9 +177,15 @@ const MAP = [
     "Geofencing e geotagging; GPS x IPS",
     "Wi-Fi Direct, tethering, Bluetooth (bluejacking x bluesnarfing), RFID (skimming), micro-ondas P2P/P2M" ] },
   { t: "Resiliência e segurança física", p: [
-    "Backups: completo, incremental, diferencial; regra 3-2-1",
-    "Redundância: RAID, clusters, SPOF",
-    "Sites de recuperação: hot, warm e cold",
+    "Backups: completo; incremental (desde o último backup); diferencial (desde o último completo). Restaurar incremental = último completo + todos os incrementais",
+    "Regra 3-2-1: 3 cópias, 2 tipos de mídia, 1 fora do local (o PDF cita '4 cópias', mas o padrão da prova é 3 cópias)",
+    "Snapshots/VSS para arquivos abertos; fita é barata e lenta na restauração",
+    "Redundância: RAID 1 espelha (50% de eficiência), RAID 5 = paridade (1 disco), RAID 6 = paridade dupla (2 discos)",
+    "Alta disponibilidade, scale up (mais poder) x scale out (mais recursos em paralelo), elasticidade, NIC teaming, UPS e gerador",
+    "Replicação síncrona (réplicas sempre iguais) x assíncrona (copia em intervalos)",
+    "Ordem de restauração: energia, switches/roteadores, firewalls, servidores de rede (DHCP/DNS), bancos de dados, front-end, clientes",
+    "Sites de recuperação: hot (failover quase imediato), warm (precisa carregar os dados mais recentes), cold (espaço vazio)",
+    "Engano ativo: honeypot, honeynet, honeyfile, DNS sinkhole",
     "Controles físicos: bollards, cercas, câmeras, travas, guardas" ] },
 ]},
 { d: 4, color: "#ffc800", topics: [
@@ -255,7 +262,9 @@ const MAP = [
   { t: "Gestão de vulnerabilidades", p: [
     "Scan x pen test; credentialed scan acha mais",
     "Falso positivo x falso negativo; priorizar por CVSS, criticidade e exposição",
-    "Fontes de threat intelligence e feeds",
+    "Zero-day, bug bounty, divulgação responsável, CVE (catálogo), NVD (pontuações CVSS), CVSS: none, low, medium, high, critical",
+    "Threat intelligence: STIX (formato dos IoCs) e TAXII (transporte); fontes proprietárias, OSINT, ISACs",
+    "Matriz: verdadeiro positivo, falso positivo, verdadeiro negativo, falso negativo",
     "Remediação: patch, compensação, aceitação documentada" ] },
 ]},
 { d: 5, color: "#ce82ff", topics: [
@@ -299,9 +308,21 @@ const MAP = [
     "Riscos: o fornecedor acessa ou hospeda seus dados",
     "EOL (para de vender) x EOSL (sem suporte e atualizações)",
     "Dá para terceirizar o serviço, mas não a responsabilidade legal" ] },
+  { t: "Privacidade e proteção de dados", p: [
+    "Classificação: pública, privada/pessoal, sensível, confidencial, crítica, proprietária",
+    "Data owner (responsabilidade final), data steward (qualidade e rótulos), data custodian (controles técnicos), DPO (dados pessoais)",
+    "Controller decide o porquê e o como; processor trata os dados seguindo as instruções do controller",
+    "Soberania de dados: a jurisdição restringe processar e guardar dados fora do seu território",
+    "GDPR: avisar os afetados em até 72 horas",
+    "Estados do dado: em repouso, em trânsito e em uso",
+    "DLP: política no servidor, agentes de endpoint e de rede; remediação por block, quarantine ou tombstone",
+    "Minimização, pseudonimização (reversível com outra fonte), mascaramento (substitui por 'x'), tokenização (token + cofre separado)",
+    "Acordos: SLA, ISA (interconexão), NDA, acordo de compartilhamento e uso de dados" ] },
   { t: "Auditoria e pen test", p: [
     "Auditorias dão garantia (assurance) sobre os controles",
-    "Ciclo do pen test: reconhecimento, exploração, persistência, escalonamento, movimento lateral, limpeza",
+    "Ciclo do pen test: reconhecimento, exploração inicial, persistência, escalonamento de privilégio, movimento lateral, pivoting, ações sobre o objetivo, limpeza",
+    "Parecer de auditoria: unqualified (sem ressalvas), qualified (desvios menores), adverse (não conforme), disclaimer (sem opinião)",
+    "SOC 1 = controles sobre demonstrações financeiras; SOC 2 = segurança, disponibilidade e privacidade; SOC 3 = versão pública",
     "Rules of engagement definem o escopo" ] },
 ]},
 ];

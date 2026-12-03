@@ -30,7 +30,7 @@ const EXTRA = [
 [1,"Permitir somente aplicativos previamente aprovados a executar é usar uma:","Allow list",["Deny list","Honeylist","Blocklist dinâmica"],"Allow list (whitelist) é mais restritiva que deny list (blacklist)."],
 [1,"No Zero Trust, quem avalia e decide cada solicitação de acesso é o:","Policy Decision Point / Policy Engine",["Servidor DHCP","Switch de acesso","Antivírus"],"O plano de controle decide; o Policy Enforcement Point aplica a decisão."],
 [1,"Uma credencial ou arquivo falso plantado para detectar acesso indevido é um:","Honeytoken",["Rootkit","Token OAuth","Hash salgado"],"Qualquer uso do honeytoken indica atividade suspeita."],
-[1,"O que significa a sigla 'CIA' na segurança da informação?","Confidencialidade, Integridade e Disponibilidade",["Controle, Identificação e Acesso","Criptografia, Inspeção e Auditoria","Confiança, Isolamento e Autorização"],"A tríade CIA é a base dos objetivos de segurança."],
+[1,"O que significa a sigla CID (em inglês, CIA) na segurança da informação?","Confidencialidade, Integridade e Disponibilidade",["Controle, Identificação e Acesso","Criptografia, Inspeção e Auditoria","Confiança, Isolamento e Autorização"],"CID em português, CIA em inglês (Confidentiality, Integrity, Availability). É a base dos objetivos de segurança."],
 
 // ===== DOMÍNIO 2 =====
 [2,"Vasculhar o lixo da empresa atrás de informações é:","Dumpster diving",["Tailgating","Smishing","Whaling"],"Mitigação: trituradores de papel e descarte seguro."],
