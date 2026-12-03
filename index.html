@@ -59,6 +59,15 @@ button{font:inherit;cursor:pointer;color:inherit}
 .grid div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
 .grid b{display:block;font-size:22px}
 input[type=date]{background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:6px}
+.tabs{gap:4px!important}.tab{padding:8px 2px!important;font-size:11.5px;white-space:nowrap}
+.gl{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.gl .gen{color:var(--blue);font-size:13px}.gl .gpt{font-size:14px;margin-top:2px}.gl .gdef{color:var(--mute);font-size:13px;margin-top:3px}
+.gt{width:100%;border-collapse:collapse;font-size:13px}.gt td,.gt th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.fcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:28px 18px;min-height:240px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.fcf{font-size:30px;font-weight:800}.fcb{font-size:16px;line-height:1.5;color:#cfdde4}.fch{color:var(--mute)}
+.exnav{display:flex;flex-wrap:wrap;gap:5px;margin-top:18px}
+.exnav button{width:34px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--card);font-size:12px}
+.exnav .ans{background:#183a4a;border-color:var(--blue)}.exnav .flg{border-color:var(--gold)}.exnav .cur{outline:2px solid var(--green)}
 /* mapa mental */
 .tabs{display:flex;gap:8px;margin:0 0 14px}
 .tab{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-weight:800;color:var(--mute)}
@@ -84,6 +93,8 @@ mark{background:var(--gold);color:#222;border-radius:3px;padding:0 2px}
 <script src="questions-extra.js"></script>
 <script src="questions-guide.js"></script>
 <script src="mindmap.js"></script>
+<script src="glossary.js"></script>
+<script src="features.js"></script>
 <script>
 "use strict";
 // ---------- estado persistente ----------
@@ -160,8 +171,8 @@ function home() {
 
 // ---------- mapa mental ----------
 function tabsHtml(on) {
-  return `<div class="tabs"><button class="tab ${on === "study" ? "on" : ""}" onclick="home()">📚 Estudar</button>
-    <button class="tab ${on === "map" ? "on" : ""}" onclick="mindmap()">🧠 Mapa mental</button></div>`;
+  const t = [["study", "📚 Estudar", "home()"], ["map", "🧠 Mapa", "mindmap()"], ["fc", "🃏 Cards", "flashcards()"], ["exam", "📝 Simulado", "examHome()"], ["gloss", "📖 Glossário", "glossary()"]];
+  return `<div class="tabs">${t.map(x => `<button class="tab ${on === x[0] ? "on" : ""}" onclick="${x[2]}">${x[1]}</button>`).join("")}</div>`;
 }
 function mindmap() {
   const hub = (() => {
